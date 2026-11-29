@@ -7,7 +7,7 @@
  * reference film, not a published episode.
  */
 import { defineEpisode } from '../../src/engine/spec';
-import { POSE_LIST } from '../../src/mascot/poses';
+import { MASCOT_POSE_LIST as POSE_LIST } from '../../src/mascot/poses';
 
 export default defineEpisode({
   id: 'mascot-poses',

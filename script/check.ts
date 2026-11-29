@@ -133,10 +133,14 @@ function checkEpisode(spec: EpisodeParsed, dir: string): Problem[] {
   }
 
   // ── Film-level visual rhythm ──────────────────────────────────────────
+  // Long-form narrative shots repeat by design: every chapter of a horror
+  // film is a silhouette scene, every chapter of an explainer is a diagram.
+  // Repetition there is a format, not a monotone film.
+  const RHYTHM_EXEMPT = new Set(['silhouette-scene', 'diagram']);
   const shotCounts = new Map<string, number>();
   spec.scenes.forEach((scene) => shotCounts.set(scene.shot, (shotCounts.get(scene.shot) ?? 0) + 1));
   for (const [shotId, count] of shotCounts) {
-    if (count > 4 && !shotId.startsWith('footage-')) {
+    if (count > 4 && !shotId.startsWith('footage-') && !RHYTHM_EXEMPT.has(shotId)) {
       add('warn', 'rhythm', `"${shotId}" appears ${count} times. Vary the shot vocabulary.`);
     }
   }

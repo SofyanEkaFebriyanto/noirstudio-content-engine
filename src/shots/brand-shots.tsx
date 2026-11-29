@@ -122,7 +122,7 @@ export const MascotShot: React.FC<{ props: MascotShotProps; ctx: ShotContext }> 
             transformOrigin: '50% 80%',
           }}
         >
-          <Mascot ctx={ctx} pose={props.pose} size={size} flip={props.flip} effects={props.effects} />
+          <Mascot ctx={ctx} pose={props.pose} size={size} flip={props.flip} effects={props.effects} variant={props.variant} />
         </div>
         {caption ? (
           <Text

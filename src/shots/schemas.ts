@@ -36,12 +36,16 @@ export const statSlamSchema = z.object({
   label: z.string().default(''),
   caption: z.string().default(''),
   align: z.enum(['left', 'center']).default('left'),
+  /** Evidence footnote, rendered as "Sumber: …" at the foot of the scene. */
+  source: z.string().default(''),
 });
 
 export const quoteSchema = z.object({
   quote: z.string().min(1),
   attribution: z.string().default(''),
   role: z.string().default(''),
+  /** Evidence footnote, rendered as "Sumber: …" at the foot of the scene. */
+  source: z.string().default(''),
 });
 
 export const wordCycleSchema = z.object({
@@ -55,6 +59,12 @@ export const endCardSchema = z.object({
   line: z.string().default('Follow for more.'),
   cta: z.string().default(''),
   handle: z.string().default(''),
+  /**
+   * `closing` is the "tutup cerita" card: the line is a synthesis or moral
+   * and no CTA button is shown — both reference videos end this way, keeping
+   * the ask in the description instead of the narration.
+   */
+  variant: z.enum(['cta', 'closing']).default('cta'),
 });
 
 export const footageFillSchema = z.object({
@@ -109,6 +119,14 @@ export const compareSchema = z.object({
     points: z.array(z.string()).default([]),
   }),
   winner: z.enum(['left', 'right', 'none']).default('right'),
+  /**
+   * `myth-fact` presets the MitosGenZ pattern: the left panel is the myth
+   * (dimmed, fixed label "MITOS") and the right panel is the fact (accent,
+   * fixed label "FAKTA", always the winner). Labels in props are ignored.
+   */
+  preset: z.enum(['default', 'myth-fact']).default('default'),
+  /** Evidence footnote, rendered as "Sumber: …" at the foot of the scene. */
+  source: z.string().default(''),
 });
 
 export const processSchema = z.object({
@@ -209,6 +227,77 @@ export const mascotSchema = z.object({
   flip: z.boolean().default(false),
   /** Show the pose's effect marks (question marks, sparkles, motion lines). */
   effects: z.boolean().default(true),
+  /**
+   * Rendering variant. `pixel` is the studio character. `silhouette` is the
+   * same pose as a solid black figure with amber eyes (Lampor scenes);
+   * `ink` is a black-ink sketch on paper (whiteboard scenes). Same pose,
+   * same geometry — only the palette changes, so Noir can sit inside a
+   * reference style instead of looking pasted on top of it.
+   */
+  variant: z.enum(['pixel', 'silhouette', 'ink']).default('pixel'),
+});
+
+/**
+ * A still illustrated scene in the Lampor language: flat-vector night,
+ * fog, one amber light, and a faceless silhouette. The picture does not
+ * move (Ken Burns 0, hard cut) — the narration and the SFX do.
+ */
+export const silhouetteSceneSchema = z.object({
+  /** Which silhouette stands in the scene. */
+  figure: z.enum(['profile', 'standing', 'walking', 'group', 'object', 'village']).default('profile'),
+  /** Light source: amber lamp glow, cold moon, or none. */
+  glow: z.enum(['amber', 'moon', 'none']).default('amber'),
+  /** Fog density 0–1; fog drifts slowly even in the still preset. */
+  fog: z.number().min(0).max(1).default(0.5),
+  /**
+   * No caption/label fields: the scene draws no text. Subtitles come from
+   * the film-level caption layer — `captions.extra` before VO exists, VO
+   * alignments after `npm run vo` — so a line is never printed twice and
+   * never collides with the figure.
+   */
+  /** Evidence footnote, rendered as "Sumber: …" at the foot of the scene. */
+  source: z.string().default(''),
+});
+
+/**
+ * A whiteboard diagram in the MitosGenZ language: one big hand-lettered
+ * title, one full-frame illustration, dashed-arrow callouts pointing at
+ * its parts, and an optional mini inset. The illustration itself is a
+ * media still (hand-drawn SVG or generated image saved to footage/source);
+ * this shot is the frame that presents it.
+ */
+export const diagramSchema = z.object({
+  /** Big hand-lettered chapter title, e.g. "PONDOK TULANG". */
+  title: z.string().min(1),
+  subtitle: z.string().default(''),
+  /** Media id of the illustration still (footage/source/<id>). */
+  src: z.string().default(''),
+  /**
+   * Built-in hand-drawn sketch, used when `src` is empty. This is the
+   * illustration seed: diagrams the engine can draw itself, in code.
+   */
+  sketch: z.enum(['none', 'cross-section', 'bone-hut', 'layers', 'fire']).default('none'),
+  /** Dashed-arrow callouts: label + position in the illustration (0–1). */
+  callouts: z
+    .array(
+      z.object({
+        label: z.string(),
+        x: z.number().min(0).max(1),
+        y: z.number().min(0).max(1),
+        note: z.string().default(''),
+      }),
+    )
+    .max(6)
+    .default([]),
+  /** Optional mini inset diagram (media id + label), bottom-right. */
+  inset: z
+    .object({
+      src: z.string(),
+      label: z.string().default(''),
+    })
+    .optional(),
+  /** Evidence footnote, rendered as "Sumber: …" at the foot of the scene. */
+  source: z.string().default(''),
 });
 
 export const subscribeSchema = z.object({

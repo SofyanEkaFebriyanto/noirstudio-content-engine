@@ -28,7 +28,10 @@ import {
   poseGeometry,
   type LayerGeometry,
 } from '../mascot/character';
+import { MASCOT_VARIANTS } from '../mascot/sprites';
 import type { MascotPose } from '../mascot/poses';
+
+export type MascotVariant = 'pixel' | 'silhouette' | 'ink';
 
 export type MascotProps = {
   ctx: ShotContext;
@@ -39,6 +42,13 @@ export type MascotProps = {
   flip?: boolean;
   /** Show the pose's effect marks (question marks, sparkles, motion lines). Default on. */
   effects?: boolean;
+  /**
+   * Rendering variant. `pixel` is the studio character. `silhouette` is the
+   * same pose as one solid black figure with amber eyes (Lampor scenes);
+   * `ink` is a black-ink sketch on paper (whiteboard scenes). Same pose,
+   * same geometry — only the palette changes.
+   */
+  variant?: MascotVariant;
 };
 
 /** Default art-box height, in multiples of the theme's `display` size. */
@@ -69,29 +79,58 @@ const isInk = (key: string): boolean => {
   return Math.max((n >> 16) & 255, (n >> 8) & 255, n & 255) <= 0x58;
 };
 
-const Layer: React.FC<{ layer: LayerGeometry; rim?: string; ink?: string }> = ({ layer, rim, ink }) => (
+const Layer: React.FC<{ layer: LayerGeometry; rim?: string; fill?: (key: string) => string }> = ({
+  layer,
+  rim,
+  fill,
+}) => (
   <g>
     {rim ? <path d={layer.rim} fill={rim} /> : null}
     {layer.paths.map((p) => (
-      <path key={p.key} d={p.d} fill={ink && isInk(p.key) ? ink : paletteColor(p.key)} />
+      <path key={p.key} d={p.d} fill={fill ? fill(p.key) : paletteColor(p.key)} />
     ))}
   </g>
 );
 
-export const Mascot: React.FC<MascotProps> = ({ ctx, pose, size, flip = false, effects = true }) => {
+export const Mascot: React.FC<MascotProps> = ({ ctx, pose, size, flip = false, effects = true, variant = 'pixel' }) => {
   const { colors } = ctx.theme;
   const darkGround = isDarkColor(colors.bg);
-  const rim = darkGround ? colors.textMuted : undefined;
+  const isEye = (key: string): boolean => CHARACTER.eyeKeys.includes(key);
+
+  /** Palette remap for the re-skins. Same paths, different fills. */
+  const bodyFill = (key: string): string => {
+    if (variant === 'silhouette') return isEye(key) ? MASCOT_VARIANTS.silhouette.eyes : MASCOT_VARIANTS.silhouette.figure;
+    if (variant === 'ink') {
+      if (isEye(key)) return paletteColor(key);
+      return isInk(key) ? MASCOT_VARIANTS.ink.figure : MASCOT_VARIANTS.ink.paper;
+    }
+    return paletteColor(key);
+  };
+
+  const rim =
+    variant === 'silhouette'
+      ? undefined
+      : variant === 'ink'
+        ? MASCOT_VARIANTS.ink.figure
+        : darkGround
+          ? colors.textMuted
+          : undefined;
   // Effect marks are drawn in near-black on the reference sheet. On a dark
   // ground they flip to the theme's text color and lose the rim.
   const fxInk = darkGround ? colors.text : undefined;
+  const fxFill = (key: string): string => {
+    if (variant === 'ink') return bodyFill(key);
+    if (fxInk && isInk(key)) return fxInk;
+    return paletteColor(key);
+  };
   const geometry = poseGeometry(pose);
 
   const height = size ?? mascotDefaultSize(ctx);
   const width = mascotWidthFor(height);
   const mirror = CHARACTER.canvas.width; // flip about the foot anchor: x → width - x
 
-  const shown = effects ? geometry.fx : [];
+  // A silhouette has no effect marks: a question mark would break the shadow.
+  const shown = effects && variant !== 'silhouette' ? geometry.fx : [];
   // Mirrored effects ride along with the body; glyphs are re-placed without mirroring.
   const mirrored = shown.filter((fx) => !fx.glyph);
   const glyphs = shown.filter((fx) => fx.glyph);
@@ -107,9 +146,9 @@ export const Mascot: React.FC<MascotProps> = ({ ctx, pose, size, flip = false, e
       aria-hidden
     >
       <g transform={flip ? `translate(${mirror} 0) scale(-1 1)` : undefined}>
-        <Layer layer={geometry.body} rim={rim} />
+        <Layer layer={geometry.body} rim={rim} fill={bodyFill} />
         {mirrored.map((fx, i) => (
-          <Layer key={i} layer={fx} ink={fxInk} />
+          <Layer key={i} layer={fx} fill={fxFill} />
         ))}
       </g>
       {glyphs.map((fx, i) => {
@@ -117,7 +156,7 @@ export const Mascot: React.FC<MascotProps> = ({ ctx, pose, size, flip = false, e
         const dx = flip ? mirror - 2 * fx.box[0] - fx.box[2] : 0;
         return (
           <g key={i} transform={dx ? `translate(${dx} 0)` : undefined}>
-            <Layer layer={fx} ink={fxInk} />
+            <Layer layer={fx} fill={fxFill} />
           </g>
         );
       })}

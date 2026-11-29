@@ -7,6 +7,7 @@ import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import type { z } from 'zod';
 import { Frame } from '../components/Frame';
 import { RichReveal, Text } from '../components/Text';
+import { SourceNote } from '../components/SourceNote';
 import { Rule, SceneBody, SceneHeader } from '../components/Layout';
 import { safeArea, typeScaleFor } from '../engine/theme';
 import { EASE } from '../engine/ease';
@@ -26,18 +27,29 @@ export const CompareSplit: React.FC<{ props: CompareProps; ctx: ShotContext }> =
   const vertical = ctx.height > ctx.width;
 
   const divider = EASE.inOut(progress(frame, 6, 22));
+  // `myth-fact` is the MitosGenZ preset: left is the myth (dimmed, fixed
+  // label "MITOS"), right is the fact (accent, fixed label "FAKTA", always
+  // the winner). Labels from props are ignored in this preset.
+  const mythFact = props.preset === 'myth-fact';
 
   const panel = (side: 'left' | 'right', data: CompareProps['left'], delay: number) => {
-    const isWinner = props.winner === side;
+    const isWinner = mythFact ? side === 'right' : props.winner === side;
+    const dimmed = mythFact && side === 'left';
+    const label = mythFact ? (side === 'left' ? 'MITOS' : 'FAKTA') : data.label;
     const p = EASE.out(progress(frame, delay, 22));
+    // Myth-fact titles are full sentences, not short labels — they need
+    // smaller type, or the panel content outgrows the panel and spills
+    // past its border (seen in the first myth-fact still).
+    const titleSize = mythFact ? scale.heading * 0.58 : scale.heading * (vertical ? 0.86 : 0.92);
+    const pointSize = mythFact ? scale.caption * 0.88 : scale.caption * 0.94;
     return (
       <div
         style={{
           flex: 1,
-          padding: `${scale.body * 0.78}px ${scale.body * 0.86}px`,
+          padding: `${scale.body * (mythFact ? 0.6 : 0.78)}px ${scale.body * 0.86}px`,
           border: `1px solid ${isWinner ? theme.colors.accent : theme.colors.line}`,
           background: isWinner ? theme.colors.accentSoft : theme.colors.surface,
-          opacity: p,
+          opacity: p * (dimmed ? 0.72 : 1),
           transform: `translateY(${(1 - p) * 26}px)`,
           display: 'flex',
           flexDirection: 'column',
@@ -52,18 +64,18 @@ export const CompareSplit: React.FC<{ props: CompareProps; ctx: ShotContext }> =
             fontSize: scale.micro * 0.92,
             letterSpacing: '0.18em',
             textTransform: 'uppercase',
-            color: isWinner ? theme.colors.accent : theme.colors.textFaint,
+            color: dimmed ? theme.colors.danger : isWinner ? theme.colors.accent : theme.colors.textFaint,
           }}
         >
-          {data.label}
+          {label}
         </div>
         <div
           style={{
             fontFamily: theme.fonts.display,
-            fontSize: scale.heading * (vertical ? 0.86 : 0.92),
+            fontSize: titleSize,
             lineHeight: 1.02,
             letterSpacing: '-0.015em',
-            color: theme.colors.text,
+            color: dimmed ? theme.colors.textMuted : theme.colors.text,
           }}
         >
           {data.title}
@@ -84,7 +96,7 @@ export const CompareSplit: React.FC<{ props: CompareProps; ctx: ShotContext }> =
                   display: 'flex',
                   gap: scale.caption * 0.5,
                   fontFamily: theme.fonts.sans,
-                  fontSize: scale.caption * 0.94,
+                  fontSize: pointSize,
                   lineHeight: 1.3,
                   color: theme.colors.textMuted,
                 }}
@@ -110,6 +122,9 @@ export const CompareSplit: React.FC<{ props: CompareProps; ctx: ShotContext }> =
             gap: scale.body * 0.5,
             flex: vertical ? undefined : 1,
             minHeight: 0,
+            // The source note sits at the foot of the frame; without this
+            // the panels run under it and the last bullet is struck through.
+            marginBottom: props.source ? scale.micro * 3.4 : 0,
           }}
         >
           {panel('left', props.left, 10)}
@@ -125,6 +140,7 @@ export const CompareSplit: React.FC<{ props: CompareProps; ctx: ShotContext }> =
           {panel('right', props.right, 18)}
         </div>
       </SceneBody>
+      <SourceNote ctx={ctx} source={props.source} />
     </Frame>
   );
 };

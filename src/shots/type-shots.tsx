@@ -7,8 +7,10 @@ import type { z } from 'zod';
 import { Frame } from '../components/Frame';
 import { Mark, Wordmark } from '../components/Logo';
 import { RichReveal, Text } from '../components/Text';
+import { SourceNote } from '../components/SourceNote';
 import { footerAnchor, safeArea, typeScaleFor } from '../engine/theme';
 import { EASE } from '../engine/ease';
+import { enter } from '../engine/motion';
 import { progress } from '../engine/math';
 import {
   endCardSchema,
@@ -31,10 +33,14 @@ export const TitleCard: React.FC<{ props: TitleCardProps; ctx: ShotContext }> = 
   const safe = safeArea(theme, ctx.width, ctx.height);
   const centered = props.align === 'center';
 
-  const rule = EASE.snappy(progress(frame, 0, 22));
-  const eyebrowIn = EASE.out(progress(frame, 4, 18));
-  const footnoteIn = EASE.out(progress(frame, 30, 20));
-  const ghostIn = EASE.inOut(progress(frame, 0, 40));
+  // `enter` returns 1 immediately in the still preset: a chapter card is
+  // simply there, like a slide. In the default preset these are the usual
+  // fades.
+  const rule = enter(ctx, frame, 0, 22, 'snappy');
+  const eyebrowIn = enter(ctx, frame, 4, 18);
+  const footnoteIn = enter(ctx, frame, 30, 20);
+  const ghostIn = enter(ctx, frame, 0, 40, 'inOut');
+  const subtitleIn = enter(ctx, frame, 26, 20);
 
   return (
     <Frame ctx={ctx}>
@@ -95,11 +101,11 @@ export const TitleCard: React.FC<{ props: TitleCardProps; ctx: ShotContext }> = 
           ctx={ctx}
           text={props.title}
           variant="title"
-          startFrame={8}
-          stagger={theme.motion.stagger + 1}
-          duration={theme.motion.slow}
-          distance={56}
-          blur={16}
+          startFrame={ctx.motion === 'still' ? 0 : 8}
+          stagger={ctx.motion === 'still' ? 0 : theme.motion.stagger + 1}
+          duration={ctx.motion === 'still' ? 1 : theme.motion.slow}
+          distance={ctx.motion === 'still' ? 0 : 56}
+          blur={ctx.motion === 'still' ? 0 : 16}
           align={props.align}
         />
 
@@ -111,8 +117,8 @@ export const TitleCard: React.FC<{ props: TitleCardProps; ctx: ShotContext }> = 
             align={props.align}
             maxWidth={centered ? safe.width * 0.86 : safe.width * 0.82}
             style={{
-              opacity: EASE.out(progress(frame, 26, 20)),
-              transform: `translateY(${(1 - EASE.out(progress(frame, 26, 20))) * 14}px)`,
+              opacity: subtitleIn,
+              transform: `translateY(${(1 - subtitleIn) * 14}px)`,
             }}
           >
             {props.subtitle}
@@ -349,6 +355,7 @@ export const StatSlam: React.FC<{ props: StatSlamProps; ctx: ShotContext }> = ({
           ) : null}
         </div>
       </AbsoluteFill>
+      <SourceNote ctx={ctx} source={props.source} />
     </Frame>
   );
 };
@@ -423,6 +430,7 @@ export const QuoteBeat: React.FC<{ props: QuoteProps; ctx: ShotContext }> = ({ p
           </div>
         ) : null}
       </AbsoluteFill>
+      <SourceNote ctx={ctx} source={props.source} />
     </Frame>
   );
 };
@@ -514,6 +522,9 @@ export const EndCard: React.FC<{ props: EndCardProps; ctx: ShotContext }> = ({ p
   const safe = safeArea(theme, ctx.width, ctx.height);
   const ctaIn = EASE.out(progress(frame, 40, 22));
   const pulse = 1 + 0.025 * Math.sin((frame / ctx.fps) * Math.PI * 2 * 0.8);
+  // `closing` is the "tutup cerita" card: the line is a synthesis or moral
+  // set large in serif, and no CTA button is shown at all.
+  const closing = props.variant === 'closing';
 
   return (
     <Frame ctx={ctx}>
@@ -532,19 +543,30 @@ export const EndCard: React.FC<{ props: EndCardProps; ctx: ShotContext }> = ({ p
 
         <Text
           ctx={ctx}
-          variant="body"
+          variant={closing ? 'title' : 'body'}
           align="center"
-          color={theme.colors.textMuted}
+          color={closing ? theme.colors.text : theme.colors.textMuted}
           style={{
             opacity: EASE.out(progress(frame, 18, 20)),
             transform: `translateY(${(1 - EASE.out(progress(frame, 18, 20))) * 12}px)`,
-            maxWidth: safe.width * 0.8,
+            maxWidth: safe.width * 0.86,
           }}
         >
           {props.line}
         </Text>
 
-        {props.cta ? (
+        {closing ? (
+          <div
+            style={{
+              width: scale.display * 0.4,
+              height: 2,
+              background: theme.colors.accent,
+              opacity: ctaIn,
+            }}
+          />
+        ) : null}
+
+        {!closing && props.cta ? (
           <div
             style={{
               marginTop: scale.body * 0.4,

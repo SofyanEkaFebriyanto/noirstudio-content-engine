@@ -194,13 +194,19 @@ async function main() {
     const importName = `episode${index}`;
     importLines.push(`import ${importName} from '../../episodes/${basename(dir)}/episode';`);
 
-    const alignments = vo.alignments.map((alignment) => ({
-      segmentId: alignment.segmentId,
-      text: alignment.text,
-      durationSeconds: alignment.durationSeconds,
-      startFrame: resolveVoStart(spec, alignment),
-      words: alignment.words,
-    }));
+    const alignments = vo.alignments.map((alignment) => {
+      // The alignment file carries no speaker; the spec does. Attach it here
+      // so cinematic captions can label who is talking.
+      const segment = spec.voice?.segments.find((item) => item.id === alignment.segmentId);
+      return {
+        segmentId: alignment.segmentId,
+        text: alignment.text,
+        durationSeconds: alignment.durationSeconds,
+        startFrame: resolveVoStart(spec, alignment),
+        words: alignment.words,
+        speaker: segment?.speaker ?? '',
+      };
+    });
 
     entryLines.push(
       `  { episode: parseEpisode(${importName}), media: ${JSON.stringify(manifest)}, alignments: ${JSON.stringify(

@@ -32,7 +32,7 @@ export type Theme = {
   /** Dark themes set true so shots can auto-pick shadow vs glow. */
   dark: boolean;
   colors: ThemeColors;
-  fonts: { display: string; sans: string; mono: string };
+  fonts: { display: string; sans: string; mono: string; hand: string };
   motion: {
     /** Entrance duration in frames @30fps for ordinary elements. */
     fast: number;
@@ -87,7 +87,7 @@ export const THEMES: Record<string, Theme> = {
       warning: '#f2a41f',
       danger: '#e0523c',
     },
-    fonts: { display: FONT.display, sans: FONT.sans, mono: FONT.mono },
+    fonts: { display: FONT.display, sans: FONT.sans, mono: FONT.mono, hand: FONT.hand },
     motion: {
       fast: 14,
       base: 22,
@@ -122,7 +122,7 @@ export const THEMES: Record<string, Theme> = {
       warning: '#a86700',
       danger: '#a3261c',
     },
-    fonts: { display: FONT.display, sans: FONT.sans, mono: FONT.mono },
+    fonts: { display: FONT.display, sans: FONT.sans, mono: FONT.mono, hand: FONT.hand },
     motion: {
       fast: 14,
       base: 24,
@@ -157,7 +157,7 @@ export const THEMES: Record<string, Theme> = {
       warning: '#ffd166',
       danger: '#ff5a4d',
     },
-    fonts: { display: FONT.sans, sans: FONT.sans, mono: FONT.mono },
+    fonts: { display: FONT.sans, sans: FONT.sans, mono: FONT.mono, hand: FONT.hand },
     motion: {
       fast: 10,
       base: 18,
@@ -166,6 +166,82 @@ export const THEMES: Record<string, Theme> = {
       spring: { damping: 18, stiffness: 160, mass: 0.7 },
     },
     texture: { grain: 0.22, vignette: 0.6, scanlines: true },
+    type: typeBase,
+    safe: { x: 0.062, top: 0.075, bottom: 0.11 },
+  },
+  lampor: {
+    id: 'lampor',
+    label: 'Lampor — night village, amber, blood red',
+    dark: true,
+    colors: {
+      // Sampled from Story Rawi "Lampor" frames: warm-dark brown ground,
+      // amber lamp light, one blood-red accent used only for the wound/trace.
+      bg: '#1d170b',
+      bgAlt: '#251305',
+      surface: '#2a1c0c',
+      surfaceAlt: '#33220e',
+      line: 'rgba(222,140,64,0.22)',
+      lineStrong: 'rgba(222,140,64,0.55)',
+      text: '#f3e9d8',
+      textMuted: '#b8a684',
+      textFaint: '#7d6f55',
+      accent: '#de8c40',
+      accentInk: '#1d170b',
+      accentSoft: 'rgba(222,140,64,0.16)',
+      accentAlt: '#e99d49',
+      success: '#9fbf6a',
+      warning: '#de8c40',
+      danger: '#9d3e1e',
+    },
+    fonts: { display: FONT.display, sans: FONT.sans, mono: FONT.mono, hand: FONT.hand },
+    motion: {
+      // Slow and deliberate: horror holds a still frame and lets the sound
+      // do the work. Entrances are long fades, never pops.
+      fast: 20,
+      base: 30,
+      slow: 48,
+      stagger: 6,
+      spring: { damping: 26, stiffness: 90, mass: 1 },
+    },
+    texture: { grain: 0.18, vignette: 0.9, scanlines: false },
+    type: typeBase,
+    safe: { x: 0.062, top: 0.075, bottom: 0.11 },
+  },
+
+  whiteboard: {
+    id: 'whiteboard',
+    label: 'Whiteboard — paper, ink, watercolor',
+    dark: false,
+    colors: {
+      // Sampled from MitosGenZ frames: neutral paper, black ink, pale
+      // watercolor washes; fire orange and heart red are the only accents.
+      bg: '#f3f3f3',
+      bgAlt: '#ececec',
+      surface: '#ffffff',
+      surfaceAlt: '#e7e7e7',
+      line: 'rgba(0,0,0,0.22)',
+      lineStrong: 'rgba(0,0,0,0.45)',
+      text: '#111111',
+      textMuted: '#555555',
+      textFaint: '#8a8a8a',
+      accent: '#d95f1e',
+      accentInk: '#ffffff',
+      accentSoft: 'rgba(217,95,30,0.12)',
+      accentAlt: '#a3261c',
+      success: '#3f7a2a',
+      warning: '#a86700',
+      danger: '#a3261c',
+    },
+    fonts: { display: FONT.hand, sans: FONT.sans, mono: FONT.mono, hand: FONT.hand },
+    motion: {
+      // Slideshow stillness: the diagram appears whole and stays put.
+      fast: 8,
+      base: 12,
+      slow: 20,
+      stagger: 2,
+      spring: { damping: 30, stiffness: 140, mass: 0.7 },
+    },
+    texture: { grain: 0, vignette: 0, scanlines: false },
     type: typeBase,
     safe: { x: 0.062, top: 0.075, bottom: 0.11 },
   },
@@ -276,6 +352,8 @@ export type ShotContext = {
   durationInFrames: number;
   sceneId: string;
   episodeId: string;
+  /** Episode motion preset: `still` holds the shot motionless (see engine/motion). */
+  motion: 'default' | 'still';
   /** Resolve a `media:<id>` reference to a staticFile URL. */
   media: (id: string) => string;
   /** Resolve an audio pack id to a staticFile URL. */

@@ -57,6 +57,19 @@ export const VoiceSegmentSchema = z.object({
   /** Silence before the line, inside its scene. */
   leadInFrames: z.number().int().min(0).default(12),
   gainDb: z.number().min(-24).max(24).default(0),
+  /**
+   * Speaker label, e.g. "MBAH SASTRO". Shown above the subtitle in the
+   * cinematic caption mode — dialogue needs it because the listener cannot
+   * see who is talking. Omit for plain narration.
+   */
+  speaker: z.string().default(''),
+  /**
+   * Per-segment voice override. When set, `npm run vo` synthesizes this
+   * segment with this voice instead of the episode default — the hook that
+   * makes multi-character dialogue (narrator vs Dimas vs Mbah Sastro)
+   * possible. Omit to inherit the episode voice.
+   */
+  voiceId: z.string().optional(),
 });
 export type VoiceSegment = z.input<typeof VoiceSegmentSchema>;
 
@@ -80,8 +93,8 @@ export const VoiceSchema = z.object({
 export type VoiceSpec = z.input<typeof VoiceSchema>;
 
 export const CaptionSchema = z.object({
-  mode: z.enum(['words', 'lines', 'off']).default('words'),
-  style: z.enum(['kinetic', 'plain', 'none']).default('kinetic'),
+  mode: z.enum(['words', 'lines', 'cinematic', 'off']).default('words'),
+  style: z.enum(['kinetic', 'plain', 'burned', 'none']).default('kinetic'),
   /** Max words held on screen at once in `words` mode. */
   windowWords: z.number().int().min(1).max(12).default(5),
   /** Caption blocks not tied to VO. Times are frame-accurate, film-absolute. */
@@ -91,6 +104,8 @@ export const CaptionSchema = z.object({
         from: z.number().int().min(0),
         to: z.number().int().min(0),
         text: z.string(),
+        /** Speaker label shown above the line in the `burned` style. */
+        speaker: z.string().default(''),
       }),
     )
     .default([]),
@@ -168,6 +183,13 @@ export const EpisodeSpecSchema = z.object({
   format: z.enum(FORMAT_IDS).default('reel'),
   fps: z.number().int().min(12).max(60).default(30),
   theme: z.string().default('noir'),
+  /**
+   * Motion preset. `still` holds every shot (near-)motionless: no entrance
+   * animation, no Ken Burns push — the frame is a still illustration and the
+   * narration does the moving, like both reference videos. `default` keeps
+   * the studio's usual entrances.
+   */
+  motion: z.enum(['default', 'still']).default('default'),
   /** Optional per-episode override of the brand theme tokens. */
   themeOverrides: z.record(z.string(), z.unknown()).optional(),
   scenes: z.array(SceneSchema).min(1),

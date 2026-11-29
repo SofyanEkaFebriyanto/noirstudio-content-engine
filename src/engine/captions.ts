@@ -17,6 +17,8 @@ export type CaptionLine = {
   index: number;
   /** True when this caption came from the `extra` list rather than VO. */
   extra: boolean;
+  /** Speaker label (e.g. "MBAH SASTRO"); shown in the burned style. */
+  speaker?: string;
 };
 
 export type VoAlignment = {
@@ -27,6 +29,8 @@ export type VoAlignment = {
   words: { word: string; start: number; end: number }[];
   /** Film-absolute frame where the audio file starts. */
   startFrame: number;
+  /** Speaker label from the episode's voice segment, if any. */
+  speaker?: string;
 };
 
 const FRAMES_PER_CHAR_FALLBACK = 0.055;
@@ -71,6 +75,7 @@ export function groupWords(
       text,
       index: lines.length,
       extra: false,
+      speaker: alignment.speaker || undefined,
     });
     buffer = [];
   };
@@ -99,9 +104,13 @@ export function buildCaptions(
 
   const lines: CaptionLine[] = [];
 
-  if (mode === 'words' || mode === 'lines') {
+  if (mode === 'words' || mode === 'lines' || mode === 'cinematic') {
     for (const alignment of alignments) {
-      const windowWords = mode === 'lines' ? 999 : episode.captions.windowWords;
+      // `cinematic` holds a long, still line (up to 12 words, breaking at
+      // sentence ends) — the Lampor subtitle: the text sits and lets the
+      // silence work, instead of flashing word by word.
+      const windowWords =
+        mode === 'lines' ? 999 : mode === 'cinematic' ? 12 : episode.captions.windowWords;
       lines.push(...groupWords(alignment, { ...episode.captions, windowWords }, episode.fps));
     }
   }
@@ -110,7 +119,14 @@ export function buildCaptions(
     const from = extra.from;
     const to = extra.to;
     if (to <= from) continue;
-    lines.push({ from, to, text: extra.text, index: lines.length + index, extra: true });
+    lines.push({
+      from,
+      to,
+      text: extra.text,
+      index: lines.length + index,
+      extra: true,
+      speaker: extra.speaker || undefined,
+    });
   }
 
   /*

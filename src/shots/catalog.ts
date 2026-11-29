@@ -189,7 +189,8 @@ export const SHOT_CATALOG: ShotMeta[] = [
     description: 'A one-beat accent-colored card with the mark. Use as a section divider, not as an opener.',
     defaultDurationInFrames: 36,
     schema: S.stingSchema,
-    hints: 'Run it between chapters. More than two per film feels like a bumper reel.',
+    hints:
+      'Run it between chapters. In short films more than two feels like a bumper reel; in long-form chaptered films one per chapter is the divider.',
   },
   {
     id: 'mascot',
@@ -210,6 +211,28 @@ export const SHOT_CATALOG: ShotMeta[] = [
     defaultDurationInFrames: 78,
     schema: S.subscribeSchema,
     hints: 'cta should be a verb ("Follow", "Subscribe", "Get the kit"). One ask only.',
+  },
+  {
+    id: 'silhouette-scene',
+    label: 'Silhouette scene',
+    category: 'footage',
+    description:
+      'A still illustrated night scene in the Lampor language: flat-vector dark, fog, one amber light, a faceless silhouette, and a speaker label above the subtitle. The picture does not move — the narration does.',
+    defaultDurationInFrames: 240,
+    schema: S.silhouetteSceneSchema,
+    hints:
+      'figure picks the silhouette. The scene draws no text — subtitles come from captions.extra (before VO) or VO alignments (after npm run vo), with the speaker label above the line. Use the lampor theme and the cinematic caption mode. Long scenes are the point — 8s+.',
+  },
+  {
+    id: 'diagram',
+    label: 'Diagram',
+    category: 'layout',
+    description:
+      'A whiteboard diagram in the MitosGenZ language: big hand-lettered title, one full-frame illustration, dashed-arrow callouts, optional mini inset. The illustration is a media still or a built-in hand-drawn sketch.',
+    defaultDurationInFrames: 360,
+    schema: S.diagramSchema,
+    hints:
+      'One diagram per chapter, one claim per diagram. sketch draws the illustration in code (cross-section, bone-hut, layers, fire); src overrides it with a media still. Callouts max 6.',
   },
 ];
 

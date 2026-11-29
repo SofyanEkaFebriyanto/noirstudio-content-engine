@@ -16,6 +16,7 @@
     "render": "tsx script/render.ts",
     "still": "tsx script/render.ts --still",
     "vo": "tsx script/vo.ts",
+    "vo:import": "tsx script/vo-import.ts",
     "audio": "tsx script/audio.ts",
     "footage": "tsx script/footage.ts",
     "gallery": "tsx script/gallery.ts",

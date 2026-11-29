@@ -25,6 +25,7 @@ export function typeShotContext(options: {
     durationInFrames: options.durationInFrames,
     sceneId: options.sceneId ?? 'gallery',
     episodeId: 'gallery',
+    motion: 'default',
     media: (id) => {
       throw new Error(`Gallery shot requested media "${id}" — supply a real clip to preview footage shots.`);
     },

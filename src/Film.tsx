@@ -86,6 +86,7 @@ export const Film: React.FC<FilmProps> = ({
     durationInFrames,
     sceneId,
     episodeId: episode.id,
+    motion: episode.motion ?? 'default',
     media: (id) => mediaUrl(media, id),
     audio: audioUrl,
   });
@@ -147,7 +148,13 @@ export const Film: React.FC<FilmProps> = ({
           <Captions
             ctx={ctxFor('captions', timeline.durationInFrames)}
             lines={captionLines}
-            style={episode.captions.style === 'plain' ? 'plain' : 'kinetic'}
+            style={
+              episode.captions.style === 'plain'
+                ? 'plain'
+                : episode.captions.style === 'burned'
+                  ? 'burned'
+                  : 'kinetic'
+            }
           />
         </Sequence>
       ) : null}

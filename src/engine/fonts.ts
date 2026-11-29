@@ -9,6 +9,8 @@ export const FONT = {
   display: 'Instrument Serif',
   sans: 'Space Grotesk',
   mono: 'JetBrains Mono',
+  /** Hand-lettered marker face (Caveat, OFL) — diagram titles and callouts. */
+  hand: 'Caveat',
 } as const;
 
 let started = false;
@@ -46,6 +48,13 @@ export function loadBrandFonts(): void {
     family: FONT.mono,
     url: staticFile('fonts/jetbrains-mono-var.woff2'),
     weight: '400 600',
+    style: 'normal',
+  });
+
+  loadFont({
+    family: FONT.hand,
+    url: staticFile('fonts/caveat-var.ttf'),
+    weight: '400 700',
     style: 'normal',
   });
 }

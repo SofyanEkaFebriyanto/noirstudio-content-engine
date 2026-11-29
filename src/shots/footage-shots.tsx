@@ -10,6 +10,7 @@ import { Frame } from '../components/Frame';
 import { Text } from '../components/Text';
 import { safeArea, typeScaleFor } from '../engine/theme';
 import { EASE } from '../engine/ease';
+import { enter, isStill } from '../engine/motion';
 import { progress } from '../engine/math';
 import type { ShotContext } from '../engine/theme';
 import {
@@ -86,12 +87,13 @@ export const FootageFill: React.FC<{ props: FootageFillProps; ctx: ShotContext }
   const { fps } = useVideoConfig();
   const src = resolveClip(ctx, props.src);
 
-  // Zoom across the whole scene, linear then eased at both ends.
-  const k = props.kenBurns;
+  // Zoom across the whole scene, linear then eased at both ends. In the
+  // still preset the frame never moves: Ken Burns 0.
+  const k = isStill(ctx) ? 0 : props.kenBurns;
   const zoom = 1 + k * EASE.inOut(progress(frame, 0, ctx.durationInFrames));
-  const headlineIn = EASE.out(progress(frame, 10, 20));
-  const kickerIn = EASE.out(progress(frame, 2, 16));
-  const captionIn = EASE.out(progress(frame, 22, 18));
+  const headlineIn = enter(ctx, frame, 10, 20);
+  const kickerIn = enter(ctx, frame, 2, 16);
+  const captionIn = enter(ctx, frame, 22, 18);
 
   return (
     <Frame ctx={ctx} background={theme.colors.bg}>

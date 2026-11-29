@@ -65,6 +65,17 @@ export const SPRITE_PALETTE: Record<string, string> = {
 /** Palette keys of the glowing eyes: Noir's identity color. Never recolor. */
 export const EYE_KEYS: readonly string[] = ['y', 'z', 'A'];
 
+/**
+ * Re-skin palettes for the mascot variants. Same sprite, different fills:
+ * `silhouette` is one solid black figure with amber eyes (horror scenes);
+ * `ink` is a black-ink sketch on paper (whiteboard scenes). Character data,
+ * so it lives here with the palette — never as literals in the component.
+ */
+export const MASCOT_VARIANTS = {
+  silhouette: { figure: '#0b0805', eyes: '#de8c40' },
+  ink: { figure: '#141414', paper: '#ffffff' },
+} as const;
+
 export const SPRITES: Record<string, Sprite> = {
   'idle': { x: 42, y: 3, width: 57, height: 105,
     rows: [

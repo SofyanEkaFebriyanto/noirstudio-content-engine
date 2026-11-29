@@ -7,6 +7,10 @@
  *
  * Caching: a segment is skipped when its text, voice and model are unchanged.
  * `--force` re-renders everything.
+ *
+ * Multi-voice: a segment may set its own `voiceId` (and `speaker` label).
+ * The segment voice wins over the episode default; the cache hash includes
+ * the resolved voice, so changing a voice re-renders only that line.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';
@@ -30,8 +34,8 @@ const force = flag(args, 'force');
 const voiceOverride = flagValue(args, 'voice');
 const listOnly = flag(args, 'list');
 
-type WordTiming = { word: string; start: number; end: number };
-type AlignmentFile = {
+export type WordTiming = { word: string; start: number; end: number };
+export type AlignmentFile = {
   generatedAt: string;
   voiceId: string;
   modelId: string;
@@ -76,7 +80,7 @@ export function alignmentToWords(alignment: Alignment): WordTiming[] {
   return words;
 }
 
-function hashSegment(segment: VoiceSegment, voiceId: string, modelId: string): string {
+export function hashSegment(segment: VoiceSegment, voiceId: string, modelId: string): string {
   return createHash('sha1')
     .update(`${voiceId}|${modelId}|${segment.text}|${JSON.stringify(segment.text.length)}`)
     .digest('hex')
@@ -118,6 +122,9 @@ async function synthesizeEpisode(dir: string): Promise<void> {
   const voice = await resolveVoice(requested);
   const modelId = spec.voice.modelId;
   log.info(`Voice: ${voice.name} (${voice.voice_id}) · model ${modelId}`);
+  // Per-segment voices are resolved lazily and cached by requested id/name,
+  // so a dialogue episode validates each distinct voice once.
+  const voiceCache = new Map<string, typeof voice>([[voice.voice_id, voice]]);
 
   const voDir = abs('public', 'episodes', spec.id, 'vo');
   ensureDir(voDir);
@@ -138,7 +145,16 @@ async function synthesizeEpisode(dir: string): Promise<void> {
   let cached = 0;
 
   for (const segment of spec.voice.segments) {
-    const hash = hashSegment(segment, voice.voice_id, modelId);
+    // Segment voice wins over the episode default. resolveVoice validates
+    // the id/name against the account, so a typo fails here with a clear
+    // error instead of silently rendering the wrong voice.
+    const segRequested = segment.voiceId ?? voice.voice_id;
+    let segVoice = voiceCache.get(segRequested);
+    if (!segVoice) {
+      segVoice = await resolveVoice(segRequested);
+      voiceCache.set(segRequested, segVoice);
+    }
+    const hash = hashSegment(segment, segVoice.voice_id, modelId);
     const file = join(voDir, `${segment.id}.mp3`);
     const prior = previousById.get(segment.id);
     const reusable = !force && prior && prior.hash === hash && existsSync(file);
@@ -151,9 +167,9 @@ async function synthesizeEpisode(dir: string): Promise<void> {
       continue;
     }
 
-    log.info(`  ${segment.id} · synthesizing…`);
+    log.info(`  ${segment.id} · synthesizing…${segVoice.voice_id !== voice.voice_id ? ` [${segVoice.name}]` : ''}`);
     const { audio, alignment } = await textToSpeechWithTimestamps({
-      voiceId: voice.voice_id,
+      voiceId: segVoice.voice_id,
       text: segment.text,
       modelId,
       languageCode: spec.voice.languageCode,
@@ -238,7 +254,15 @@ async function main() {
   log.dim('\nNext: npm run sync  (rebuilds timeline placement + caption timings)');
 }
 
-main().catch((error) => {
-  log.error(error instanceof Error ? error.stack ?? error.message : String(error));
-  process.exit(1);
-});
+// Only run when executed directly (`npm run vo`). vo-import.ts imports
+// hashSegment/AlignmentFile from here — without this guard the ElevenLabs
+// flow would run (and fail) as a side effect of that import.
+const isMainEntry =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMainEntry) {
+  main().catch((error) => {
+    log.error(error instanceof Error ? error.stack ?? error.message : String(error));
+    process.exit(1);
+  });
+}

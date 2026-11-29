@@ -70,6 +70,67 @@ font size in a shot — pick a variant.
 
 Signature transitions: fade (default), wipe (left), slide (right), flip (up).
 
+## Long-form reference formats (Lampor / MitosGenZ)
+
+Two reference videos set the long-form language (see `docs/video-references.md`
+and `docs/video-visual-style.md`). Both are still images + narration + hard
+cut — no walk cycles, no lip sync, no parallax. The engine now speaks both.
+
+**Themes.** `lampor` — warm dark `#1d170b`, amber light `#de8c40`, blood-red
+`#9d3e1e`, heavy vignette, grain. `whiteboard` — paper `#f3f3f3`, black ink,
+fire-orange accent `#d95f1e`, no vignette, display font is the hand font.
+
+**Shots.** `silhouette-scene` — one flat-vector night scene (profile,
+standing, walking, group, object, village), amber/moon glow, fog, maximum
+vignette. `diagram` — one full-frame illustration, giant hand-lettered title
+(Caveat, vendored in `public/fonts/`), callouts at the frame edges with a
+dashed leader to a round dot on the target, optional mini inset, source note.
+Illustrations are drawn in code (`sketch`: cross-section, bone-hut, layers,
+fire) or a media still (`src`); the sketch is the seed, the still is the
+upgrade.
+
+**Motion.** `motion: 'still'` on the episode holds every shot (near-)motionless:
+no entrances, Ken Burns 0, fog frozen, captions fully opaque for the whole
+line. Long scenes are legal — chapters run 8–12s in the demos, 1–3 minutes
+in the reference format. One line per cut for dialogue: two voice segments
+in one scene start at the same frame and talk over each other, so each line
+gets its own scene.
+
+**Captions.** `cinematic` + `burned` — a static white bold sans subtitle,
+centered at the bottom, with the speaker label in small caps amber above it
+(`speaker` on the voice segment). `captions.extra` is the pre-VO burn-in:
+the same lines, timed by hand. Delete `extra` once `npm run vo` has produced
+alignments, or the line prints twice. Explainer episodes run captions `off`.
+
+**Dialogue.** `voiceId` per segment overrides the episode voice (`npm run vo`
+resolves and validates each distinct voice; the cache hash includes it).
+`speaker` travels from the spec through `sync` into the captions. Only one
+real voice id is pinned in the repo (Brian); pick character voices with
+`npm run vo -- --list` — never invent an id.
+
+**Evidence.** `Sumber: …` (`source` on stat-slam, quote-beat, compare-split,
+silhouette-scene, diagram) renders as a mono footnote at the foot of the
+scene. `compare-split` preset `myth-fact` fixes the labels to MITOS (dimmed,
+danger) / FAKTA (accent, winner) — the myth never wins.
+
+**Mascot in these formats.** Re-skin, not new poses. `variant: 'silhouette'`
+— one solid black figure with amber eyes (horror; end card at most, never
+inside a tense scene). `variant: 'ink'` — black-ink sketch on paper
+(whiteboard; between chapters, never as the bearer of proof). The pixel
+variant stays the studio character everywhere else.
+
+**Endings.** `end-card` variant `closing` is the "tutup cerita" card: the
+line set large in the display font, an amber rule, no CTA button at all.
+Synthesis or moral, never a subscribe push.
+
+**Chapters.** `src/engine/chapters.ts` (`chapteredFilm`) assembles hook →
+chapter cards → scenes → tail. One claim per chapter, one chapter per card.
+Demos: `episodes/horror-lampor` (wide, lampor, 61s) and
+`episodes/explainer-purba` (wide, whiteboard, 67s).
+
+Not built (deliberately deferred): a named motif system (one cue + visual
+that recurs at key moments) and a rapid-stat sequence preset.
+
 ## Logo
 
 The mark is a **regular hexagon** with a solid **N** centered inside. The N is
