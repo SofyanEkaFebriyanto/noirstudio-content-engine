@@ -70,15 +70,19 @@ export const VoiceSegmentSchema = z.object({
    * possible. Omit to inherit the episode voice.
    */
   voiceId: z.string().optional(),
+  /** Optional per-segment delivery/tone instruction (used by AI Studio TTS). */
+  stylePrompt: z.string().optional(),
 });
 export type VoiceSegment = z.input<typeof VoiceSegmentSchema>;
 
 export const VoiceSchema = z.object({
-  provider: z.literal('elevenlabs').default('elevenlabs'),
-  /** Falls back to ELEVENLABS_VOICE_ID when omitted. */
+  provider: z.enum(['elevenlabs', 'aistudio']).optional(),
+  /** Falls back to ELEVENLABS_VOICE_ID or AISTUDIO_VOICE when omitted. */
   voiceId: z.string().optional(),
-  modelId: z.string().default('eleven_multilingual_v2'),
+  modelId: z.string().optional(),
   languageCode: z.string().optional(),
+  /** Optional episode-level delivery/tone instruction (used by AI Studio TTS). */
+  stylePrompt: z.string().optional(),
   settings: z
     .object({
       stability: z.number().min(0).max(1).default(0.5),

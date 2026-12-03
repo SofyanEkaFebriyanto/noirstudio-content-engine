@@ -48,6 +48,11 @@ export function hasElevenLabs(): boolean {
   return Boolean(process.env.ELEVENLABS_API_KEY);
 }
 
+export function hasAiStudio(): boolean {
+  loadEnv();
+  return Boolean(process.env.GEMINI_API_KEY || process.env.AISTUDIO_API_KEY);
+}
+
 export function hasZernio(): boolean {
   loadEnv();
   return Boolean(process.env.ZERNIO_API_KEY);

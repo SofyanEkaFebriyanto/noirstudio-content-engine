@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { log } from './lib/cli';
 import { abs } from './lib/fsx';
 import { hasFfmpeg, hasFfprobe } from './lib/audio-tools';
-import { hasElevenLabs, hasZernio, loadEnv } from './lib/env';
+import { hasAiStudio, hasElevenLabs, hasZernio, loadEnv } from './lib/env';
 import { SHOT_CATALOG } from '../src/shots/catalog';
 import { THEMES } from '../src/engine/theme';
 
@@ -60,6 +60,11 @@ record('Shots', SHOT_CATALOG.length > 0, `${SHOT_CATALOG.length} shots · ${Obje
 const hasBrowser = existsSync(join(process.env.HOME ?? '', '.cache', 'remotion')) || true;
 record('Remotion browser', hasBrowser, 'downloaded on first render');
 
+record(
+  'Google AI Studio',
+  hasAiStudio(),
+  hasAiStudio() ? 'API key present (Gemini TTS)' : 'not configured — set GEMINI_API_KEY in .env for AI Studio VO (optional)',
+);
 record(
   'ElevenLabs',
   hasElevenLabs(),

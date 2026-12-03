@@ -48,6 +48,60 @@ export function toMp3(src: string, dest: string, bitrate = '192k'): boolean {
   }
 }
 
+/** Encode raw signed 16-bit little-endian PCM bytes into a normalized mp3. */
+export function pcmToMp3(
+  pcm: Buffer,
+  dest: string,
+  sampleRate = 24000,
+  channels = 1,
+  bitrate = '128k',
+): boolean {
+  if (!hasFfmpeg()) return false;
+  try {
+    execFileSync(
+      'ffmpeg',
+      [
+        '-y',
+        '-f',
+        's16le',
+        '-ar',
+        String(sampleRate),
+        '-ac',
+        String(channels),
+        '-i',
+        'pipe:0',
+        '-vn',
+        '-ac',
+        '2',
+        '-ar',
+        '44100',
+        '-b:a',
+        bitrate,
+        dest,
+      ],
+      { input: pcm, stdio: ['pipe', 'ignore', 'ignore'] },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Encode an in-memory audio container buffer (wav/mp3/etc.) to a normalized mp3. */
+export function bufferToMp3(audio: Buffer, dest: string, bitrate = '128k'): boolean {
+  if (!hasFfmpeg()) return false;
+  try {
+    execFileSync(
+      'ffmpeg',
+      ['-y', '-i', 'pipe:0', '-vn', '-ac', '2', '-ar', '44100', '-b:a', bitrate, dest],
+      { input: audio, stdio: ['pipe', 'ignore', 'ignore'] },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Loudness-normalize a finished film to a platform-safe target.
  * Returns false (without throwing) if ffmpeg is unavailable.
