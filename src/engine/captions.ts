@@ -178,7 +178,8 @@ export function parseRichText(text: string): RichWord[] {
     .split(/\s+/)
     .filter(Boolean)
     .map((raw) => {
-      const accent = /^\*.*\*$/.test(raw) || /^_.*_$/.test(raw);
+      // Terminal punctuation may sit outside the markers: `*word*.` is still an accent.
+      const accent = /^\*[^*]+\*[.,!?;:]*$/.test(raw) || /^_[^_]+_[.,!?;:]*$/.test(raw);
       return { text: plainText(raw), accent };
     });
 }
