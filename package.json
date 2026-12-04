@@ -14,7 +14,7 @@
     "new": "tsx script/new.ts",
     "studio": "npm run sync && remotion studio src/index.ts",
     "render": "tsx script/render.ts",
-    "still": "tsx script/render.ts --still",
+    "still": "tsx script/render.ts",
     "vo": "tsx script/vo.ts",
     "vo:import": "tsx script/vo-import.ts",
     "audio": "tsx script/audio.ts",

@@ -110,10 +110,11 @@ export const Captions: React.FC<Props> = ({ ctx, lines, style }) => {
         <div
           style={{
             maxWidth: '100%',
-            padding: `${band.fontSize * 0.34}px ${band.fontSize * 0.7}px`,
-            background: theme.dark ? 'rgba(7,8,10,0.66)' : 'rgba(251,248,242,0.88)',
+            padding: `${band.fontSize * 0.36}px ${band.fontSize * 0.78}px`,
+            background: theme.dark ? 'rgba(14,14,14,0.86)' : 'rgba(251,248,242,0.92)',
             border: `1px solid ${theme.colors.line}`,
-            borderRadius: 4,
+            borderRadius: 10,
+            boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
             backdropFilter: 'blur(2px)',
             opacity,
             transform: `translateY(${(1 - inP) * 10}px)`,
@@ -133,10 +134,10 @@ export const Captions: React.FC<Props> = ({ ctx, lines, style }) => {
                   style={{
                     color:
                       index === focusIndex
-                        ? theme.colors.text
+                        ? theme.colors.accent
                         : index < focusIndex
-                          ? theme.colors.textMuted
-                          : theme.colors.textFaint,
+                          ? theme.colors.text
+                          : theme.colors.textMuted,
                     transition: 'none',
                   }}
                 >

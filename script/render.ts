@@ -33,7 +33,11 @@ if (maybeStyledTimes && /\d/.test(maybeStyledTimes) && /[,.]/.test(maybeStyledTi
 
 const episodeArg = args.positional[0];
 const version = flagValue(args, 'version') ?? 'v1';
-const stillArg = flagValue(args, 'still');
+const positionalTimes =
+  args.positional[1] && /^\d+(\.\d+)?(,\s*\d+(\.\d+)?)*$/.test(args.positional[1])
+    ? args.positional[1]
+    : undefined;
+const stillArg = flagValue(args, 'still') ?? positionalTimes;
 const withMusic = !flag(args, 'no-music');
 const withVo = !flag(args, 'no-vo');
 const withCaptions = !flag(args, 'no-captions');

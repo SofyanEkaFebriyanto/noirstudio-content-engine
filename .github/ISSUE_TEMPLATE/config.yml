@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions, Ideas & Episode Showcases
+    url: https://github.com/SofyanEkaFebriyanto/noirstudio-content-engine/discussions
+    about: Ask questions, share rendered episodes, or brainstorm new shots in GitHub Discussions.

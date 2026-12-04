@@ -1,50 +1,88 @@
-# Noir Studio content engine
+<div align="center">
+  <img src="brand/logo/noir-studio.png" alt="Noir Studio" width="88" />
+  <h1>Noir Studio Content Engine</h1>
+  <p>
+    <strong>An episode is a typed TypeScript file.</strong><br />
+    The engine compiles it into a voiced, captioned, loudness-mastered film — and schedules the post.
+  </p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f2a41f.svg?style=flat-square" alt="License: MIT" /></a>
+    <img src="https://img.shields.io/badge/TypeScript-5.9-3178c6.svg?style=flat-square" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Remotion-4.0-141414.svg?style=flat-square" alt="Remotion 4" />
+    <img src="https://img.shields.io/badge/Voice-Gemini%20TTS%20%2B%20ElevenLabs-f2a41f.svg?style=flat-square" alt="Gemini TTS + ElevenLabs" />
+    <a href="https://github.com/SofyanEkaFebriyanto/noirstudio-content-engine/discussions"><img src="https://img.shields.io/github/discussions/SofyanEkaFebriyanto/noirstudio-content-engine?style=flat-square&color=f2a41f" alt="GitHub Discussions" /></a>
+    <a href="https://github.com/SofyanEkaFebriyanto/noirstudio-content-engine/stargazers"><img src="https://img.shields.io/github/stars/SofyanEkaFebriyanto/noirstudio-content-engine?style=flat-square&color=141414" alt="GitHub Stars" /></a>
+  </p>
+</div>
 
-An episode is a typed file. The engine turns it into a finished, voiced,
-captioned, loudness-mastered film — and schedules the post.
+---
 
-Built for motion-graphics content: product launches, technical explainers,
-build logs, and the studio's own episodes.
+## See What It Produces
+
+Rendered directly from [`episodes/engine-intro/episode.ts`](episodes/engine-intro/episode.ts) — **1080×1920 @ 30fps (34.5s)**, voiced with Google AI Studio (`gemini-2.5-flash-preview-tts` / `Charon`), kinetic word captions, SFX cues, and `-14 LUFS` loudness mastering:
+
+<div align="center">
+  <a href="docs/assets/engine-intro-v1.mp4">
+    <img src="docs/assets/engine-intro-preview.gif" alt="engine-intro animated preview" width="300" />
+  </a>
+  <br />
+  <p>
+    <a href="docs/assets/engine-intro-v1.mp4"><strong>Watch / Download Full Mastered Video (1080×1920 MP4 with Audio, 4.2 MB)</strong></a>
+    &nbsp;·&nbsp;
+    <a href="episodes/engine-intro/episode.ts"><strong>Read the Episode Spec</strong></a>
+  </p>
+</div>
+
+### Keyframes from `engine-intro`
+
+| Spotlight Open | Interactive Spec Edit | Bezier Merge + Waveform | 15° Theme Sweep | Launch Finale |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/assets/still-spotlight.png" width="160" alt="Spotlight Card" /> | <img src="docs/assets/still-interactive-spec.png" width="160" alt="Interactive Spec" /> | <img src="docs/assets/still-pipeline.png" width="160" alt="Pipeline Converge" /> | <img src="docs/assets/still-theme-sweep.png" width="160" alt="Theme Sweep" /> | <img src="docs/assets/still-finale.png" width="160" alt="Launch Finale" /> |
+
+---
+
+## Why This Exists
+
+Editing by hand does not scale. A change to one sentence means re-cutting on every platform.
+
+Here, **the film is data**: fix the spec, re-render, publish. The timeline, voiceover placement, kinetic captions, SFX cue sheet, loudness master, and social publish payload all derive from a single typed spec, so they cannot drift apart.
 
 ```
 episodes/<id>/episode.ts
         │
-        ├─ Remotion + 20 studio shots   →  every frame, from code
-        ├─ video-shotcraft library      →  126 motion recipes to draw from
-        ├─ ElevenLabs                   →  narration, alignment, cues, music
-        └─ Zernio                       →  one request, every platform
+        ├─ Remotion + 29 studio shots  →  every frame, deterministic from code
+        ├─ video-shotcraft library     →  126 motion recipes to adapt
+        ├─ Gemini TTS / ElevenLabs     →  narration, alignment, cues, music
+        └─ Zernio                      →  one request, every platform
 ```
 
-## Why this exists
+---
 
-Editing by hand does not scale. A change to one sentence means re-cutting on
-every platform. Here, the film is data: fix the spec, re-render, publish. The
-timeline, captions, cue sheet and publish payload all derive from the same file,
-so they cannot drift apart.
-
-## Quick start
+## Quick Start
 
 ```bash
 npm install
-cp .env.example .env        # optional: ElevenLabs + Zernio keys
-npm run doctor              # check node, ffmpeg, fonts
-npm run audio -- --tone-pack  # placeholder cue pack so audio works offline
-npm run check               # validate the demo episode
-npm run studio              # open Remotion Studio
+cp .env.example .env           # optional: GEMINI_API_KEY, ELEVENLABS_API_KEY, ZERNIO_API_KEY
+npm run doctor                 # verify Node, ffmpeg/ffprobe, fonts, audio pack, keys
+npm run audio -- --tone-pack   # offline placeholder cue pack (ffmpeg)
+npm run check                  # validate all episodes without rendering
+npm run studio                 # open interactive Remotion Studio
 ```
 
-Render the reference episode:
+Render and master the flagship episode:
 
 ```bash
-npm run still -- demo-engine --still 3,10,24   # cheap visual check
-npm run render -- demo-engine --version v1     # full film
-npm run master -- demo-engine --version v1     # crops + poster + loudness
-npm run publish -- demo-engine --version v1 --dry-run
+npm run still -- engine-intro --still 1.4,5.4,17.5,25.3,32.5   # fast frame QA
+npm run render -- engine-intro --version v1                     # full film + -14 LUFS
+npm run master -- engine-intro --version v1                     # crops + poster + delivery.json
+npm run publish -- engine-intro --version v1 --dry-run          # preview social payload
 ```
 
 Output lands in `out/<episode>/`.
 
-## Make an episode
+---
+
+## Make an Episode
 
 ```bash
 npm run new -- my-episode --title "My Episode" --format reel
@@ -52,163 +90,109 @@ $EDITOR episodes/my-episode/episode.ts
 npm run check -- my-episode
 ```
 
-Or start from a complete, ready-to-render structure:
+Or start from a complete, ready-to-render preset:
 
 ```bash
-npm run new -- my-launch --preset launch-30s      # 30s vertical
-npm run new -- my-log --preset build-log-45s      # 45s vertical
-npm run new -- my-explainer --preset explainer-90s # 90s wide
+npm run new -- my-launch --preset launch-30s        # 30s vertical
+npm run new -- my-log --preset build-log-45s        # 45s vertical
+npm run new -- my-explainer --preset explainer-90s  # 90s wide
 ```
 
-Presets carry a full scene list, timings and cue sheet that pass `check` as
-written — rewrite the copy and go. `npm run new -- --help` lists them.
+---
 
-The plain scaffold has a working four-scene film. Replace the props; see
-`npm run shots` for the vocabulary.
+## Voiceover Providers
 
-With narration:
+The engine supports three ways to attach narration to `voice.segments[]`:
 
-```bash
-# add voice.segments[] to episode.ts, set ELEVENLABS_VOICE_ID in .env
-npm run vo -- my-episode
-npm run sync                  # VO placement + caption timings
-npm run render -- my-episode
-```
+1. **Google AI Studio API (Gemini TTS)** — set `GEMINI_API_KEY` in `.env` and `provider: 'aistudio'` (or `--provider aistudio`):
+   ```bash
+   npm run vo -- --provider aistudio --list   # list all 30 built-in Gemini voices
+   npm run vo -- engine-intro                 # synthesize + convert PCM -> MP3 + align
+   ```
+2. **Google AI Studio Web / Custom Audio** — drop `<segmentId>.wav` or `.mp3` files in a folder and import:
+   ```bash
+   npm run vo:import -- <episode> <directory>
+   ```
+3. **ElevenLabs** — set `ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` in `.env` for character-level word timestamps, SFX packs, and music beds (`npm run vo -- <episode>`).
 
-## The shot vocabulary
+---
 
-20 shots, five categories. `npm run shots` lists them;
-`npm run shots -- <id>` prints a shot's props and a scene skeleton.
+## The 29-Shot Vocabulary
+
+`npm run shots` lists every shot; `npm run shots -- <id>` prints its props and a scene skeleton.
 
 | Category | Shots |
 |---|---|
-| Type | `title-card`, `list-stack`, `quote-beat`, `word-cycle`, `big-statement` |
-| Data | `stat-slam`, `bar-chart`, `counter`, `vs-meter` |
-| Layout | `compare-split`, `process-flow`, `grid-map`, `timeline-bar` |
-| Footage | `footage-fill`, `footage-frame`, `footage-strip` |
-| Brand | `brand-open`, `brand-sting`, `subscribe-cta`, `end-card` |
+| **Interactive / Keynote** | `spotlight-card`, `interactive-spec`, `scrub-compare`, `pipeline-converge`, `theme-sweep`, `launch-finale` |
+| **Type** | `title-card`, `list-stack`, `quote-beat`, `word-cycle`, `big-statement` |
+| **Data** | `stat-slam`, `bar-chart`, `counter`, `vs-meter` |
+| **Layout** | `compare-split`, `process-flow`, `grid-map`, `timeline-bar`, `diagram` |
+| **Footage** | `footage-fill`, `footage-frame`, `footage-strip`, `silhouette-scene` |
+| **Brand** | `brand-open`, `brand-sting`, `mascot`, `subscribe-cta`, `end-card` |
 
-Every shot works in every format and every theme, with no per-episode styling.
-`npm run gallery` renders all of them in one film.
+Every shot adapts automatically across formats and themes. Run `npm run gallery` to render all of them in sequence.
 
-**210 more motion recipes** live in `library/shotcraft/` (verified: 126 cards,
-158 tuned demos, Apache-2.0) — reference material to adapt, not to import.
+**126 motion recipe cards** (`library/shotcraft/`, Apache-2.0) serve as reference patterns to adapt into `src/shots/`.
 
-## Formats & themes
+---
 
-| Format | Size | For |
+## Formats, Themes & Mascot
+
+| Format | Size | Best For |
 |---|---|---|
-| `reel` | 1080×1920 | TikTok, Reels, Shorts |
-| `wide` | 1920×1080 | YouTube, web |
-| `square` | 1080×1080 | feed |
+| `reel` | 1080×1920 | TikTok, Reels, YouTube Shorts |
+| `wide` | 1920×1080 | YouTube, web hero, presentations |
+| `square` | 1080×1080 | Feed posts, carousels |
 | `portrait` | 1080×1350 | Instagram feed |
 
 | Theme | Look |
 |---|---|
-| `noir` | charcoal ground, bone type, one gold accent (the logo palette) |
-| `paper` | editorial light, warm paper, print rules |
-| `signal` | terminal dark, muted lime accent, scanlines |
+| `noir` | Charcoal `#141414` ground, bone type, gold `#f2a41f` accent |
+| `paper` | Warm editorial light `#f2eee6`, ink type, bronze accent |
+| `signal` | Terminal dark, muted lime accent, scanlines |
+| `lampor` | Deep night silhouette palette with amber glow |
+| `whiteboard` | Hand-lettered paper canvas with ink sketch & marker accents |
 
-## Commands
+**Noir Mascot** (`src/components/Mascot.tsx`) ships with **20 pixel-art poses** (`wave`, `point`, `thinking`, `thumbs-up`, `victory`, etc.) in `pixel`, `silhouette`, and `ink` variants. Preview all 20 with `npm run mascot:sheet`.
+
+---
+
+## CLI Commands
 
 | Command | Does |
 |---|---|
-| `npm run doctor` | environment check |
-| `npm run new -- <id> [--preset <id>]` | scaffold an episode |
-| `npm run check -- <id>` | validate: schema, timing, audio, media, VO fit |
-| `npm run typecheck` | TypeScript |
-| `npm run sync` | link footage, place VO, write generated modules |
-| `npm run shots` | shot catalog |
-| `npm run still -- <id> --still 3,9` | frames at those seconds |
-| `npm run render -- <id> --version v2` | full film + loudness |
-| `npm run vo -- <id>` | ElevenLabs narration + word alignment |
-| `npm run audio -- --generate-pack` | build the cue pack (ElevenLabs) |
-| `npm run audio -- --tone-pack` | offline placeholder pack (ffmpeg) |
-| `npm run footage` | contact sheets for b-roll |
-| `npm run gallery` | every shot, once |
-| `npm run master -- <id>` | loudness, vertical/square crops, poster |
-| `npm run publish -- <id> --dry-run` | print the Zernio payload, no network |
-| `npm run publish -- <id> --platforms tiktok,instagram --yes` | publish now (needs `--yes` when non-interactive) |
-| `npm run publish -- <id> --schedule <ISO> --platforms ...` | schedule |
-| `npm run publish -- <id> --status [failed]` | list posts and status (read-only) |
-| `npm run shotcraft -- --update` | re-vendor the shot library |
-| `npm run studio` | Remotion Studio |
+| `npm run doctor` | Check Node, ffmpeg/ffprobe, fonts, audio pack, and API credentials |
+| `npm run new -- <id> [--preset <id>]` | Scaffold a new episode |
+| `npm run sync` | Link footage, load VO alignments, regenerate `src/generated/episodes.ts` |
+| `npm run check -- <id>` | Validate schema, timing, transition overlaps, VO fit, and media |
+| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+| `npm run shots` | List shot catalog or inspect one shot's Zod schema |
+| `npm run vo -- <id> [--provider ...]` | Synthesize narration via Gemini TTS or ElevenLabs |
+| `npm run vo:import -- <id> <dir>` | Import external `.wav`/`.mp3` narration segments |
+| `npm run still -- <id> --still 1.4,5.4` | Render still PNG frames at target timestamps |
+| `npm run render -- <id> --version v1` | Render full video + `-14 LUFS` loudness normalization |
+| `npm run master -- <id> --version v1` | Export delivery master, crops, poster JPG, and `delivery.json` |
+| `npm run publish -- <id> --dry-run` | Preview Zernio multi-platform post payload |
+| `npm run studio` | Open Remotion Studio |
 
-## Configuration
+---
 
-`.env` (never committed):
+## Community, Roadmap & Contributions
 
-```
-ELEVENLABS_API_KEY=        # narration, cues, music
-ELEVENLABS_VOICE_ID=       # default voice
-ZERNIO_API_KEY=            # publishing — one sk_... key covers every platform
-```
+If you're building automated video pipelines, Remotion motion systems, or AI-voiced explainers:
 
-`publish.config.json` (never committed) maps platform → Zernio account id:
+- **Star the repo** if you want to follow upcoming shots, presets, and templates.
+- **Join [GitHub Discussions](https://github.com/SofyanEkaFebriyanto/noirstudio-content-engine/discussions)** to share episodes you built, request new motion shots, or discuss Gemini TTS / Remotion workflows.
+- **Contribute**: Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CHANGELOG.md`](CHANGELOG.md), or open a [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml) / [Feature Request](.github/ISSUE_TEMPLATE/feature_request.yml).
 
-```json
-{ "default": { "tiktok": "...", "instagram": "...", "youtube": "..." } }
-```
+---
 
-Find ids with `npm run publish -- <episode> --accounts`.
+## License & Credits
 
-Publishing is outward-facing, so a non-dry run in a non-interactive session
-refuses without `--yes`. Preview first, then confirm.
+Released under the [MIT License](LICENSE).
 
-Zernio also runs a hosted MCP server at `https://mcp.zernio.com/mcp`
-(`claude mcp add --transport http zernio https://mcp.zernio.com/mcp`). Use it to
-inspect accounts or post interactively from chat; use `npm run publish` when the
-publish should be reproducible and recorded in the repo.
-
-## Layout
-
-```
-episodes/        one folder per film; episode.ts is the spec
-src/engine/      spec, timeline, theme, fonts, captions, easing
-src/shots/       the vocabulary (schema + catalog + component + defs)
-src/components/  Frame, Text, Logo, Captions, Layout
-src/audio/       music beds, cues, VO placement
-script/          the pipeline (sync, check, render, vo, publish, …)
-library/shotcraft/   vendored motion recipes (Apache-2.0, pinned)
-footage/         inbox (raw) → source (curated) → contact (sheets)
-brand/           brand.json + BRAND.md
-public/          fonts, audio pack, media (served to the renderer)
-out/             renders, stills, delivery
-```
-
-## Conventions worth knowing
-
-- **Determinism.** No `Math.random` / `Date.now` in shots. Same spec, same bytes.
-- **Transitions overlap.** Two 30f scenes + a 12f transition = 48f, not 60f.
-- **`*word*`** marks the one accent word in any string.
-- **Copy ≠ narration.** On-screen is compressed; the voice carries the argument.
-- **One accent per frame**, from the brand guide.
-- **Missing audio never crashes a render**; it is skipped and reported.
-
-## Docs
-
-| Read | When |
-|---|---|
-| `CLAUDE.md` | working rules (agents) |
-| `brand/BRAND.md` | voice, color, type, logo |
-| `.claude/skills/noir-engine/SKILL.md` | the pipeline, end to end |
-| `.claude/skills/noir-script/SKILL.md` | writing a film |
-| `.claude/skills/noir-shots/SKILL.md` | adding or adapting shots |
-| `.claude/skills/noir-audio/SKILL.md` | voice, captions, mix |
-| `.claude/skills/noir-publish/SKILL.md` | Zernio publishing |
-| `library/shotcraft/README.md` | the recipe library |
-
-## Credits & licences
-
-- [Remotion](https://remotion.dev) — video framework (company licence required
-  for commercial use at scale; check their terms).
-- [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) —
-  motion recipe library, vendored under Apache-2.0
-  (`library/shotcraft/LICENSE`).
-- [ElevenLabs](https://elevenlabs.io) — speech, sound effects, music. Output
-  rights follow your plan's terms; Music is cleared for commercial social use.
-- [Zernio](https://zernio.com) — publishing. One `POST /v1/posts` reaches 16 platforms.
-- Fonts: Instrument Serif, Space Grotesk, JetBrains Mono (SIL OFL) — vendored in
-  `public/fonts/`.
-- The placeholder cue pack is generated locally with ffmpeg and is **not** for
-  publication; replace it with `npm run audio -- --generate-pack`.
+- [Remotion](https://remotion.dev) — programmatic React video rendering (review Remotion's commercial license terms for teams).
+- [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) — vendored motion recipe library under Apache-2.0 (`library/shotcraft/LICENSE`).
+- [Google AI Studio (Gemini TTS)](https://aistudio.google.com) & [ElevenLabs](https://elevenlabs.io) — speech synthesis, SFX, and music.
+- [Zernio](https://zernio.com) — single-request multi-platform social publishing.
+- Fonts: Instrument Serif, Space Grotesk, JetBrains Mono, Caveat (SIL OFL, vendored in `public/fonts/`).

@@ -1,0 +1,29 @@
+name: Feature or Shot Request
+description: Propose a new motion shot, theme, TTS provider, or preset
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - New Shot (motion component)
+        - Theme / Brand Preset
+        - Voiceover / Audio Provider
+        - CLI / Publishing Pipeline
+        - Documentation / Example Episode
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Describe the idea
+      description: What problem does it solve, and how should it behave across formats (9:16 and 16:9)?
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Motion or visual reference (optional)
+      description: Link to a shotcraft card (`library/shotcraft/cards/...`) or example frame.

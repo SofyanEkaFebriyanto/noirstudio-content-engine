@@ -22,6 +22,14 @@ import {
   TimelineBar,
 } from './layout-shots';
 import { BrandOpen, BrandSting, MascotShot, SubscribeCta } from './brand-shots';
+import {
+  InteractiveSpec,
+  LaunchFinale,
+  PipelineConverge,
+  ScrubCompare,
+  SpotlightCard,
+  ThemeSweep,
+} from './interactive-shots';
 import { DiagramShot, SilhouetteScene } from './narrative-shots';
 import {
   EndCard,
@@ -56,6 +64,12 @@ const COMPONENTS: Record<string, React.FC<{ props: never; ctx: never }>> = {
   'subscribe-cta': SubscribeCta as never,
   'silhouette-scene': SilhouetteScene as never,
   diagram: DiagramShot as never,
+  'spotlight-card': SpotlightCard as never,
+  'interactive-spec': InteractiveSpec as never,
+  'scrub-compare': ScrubCompare as never,
+  'pipeline-converge': PipelineConverge as never,
+  'theme-sweep': ThemeSweep as never,
+  'launch-finale': LaunchFinale as never,
 };
 
 for (const meta of SHOT_CATALOG) {

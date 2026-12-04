@@ -305,3 +305,97 @@ export const subscribeSchema = z.object({
   sub: z.string().default(''),
   cta: z.string().default('Follow'),
 });
+
+export const spotlightCardSchema = z.object({
+  eyebrow: z.string().default('EPISODE 01'),
+  title: z.string().default('One File. Every Frame.'),
+  subtitle: z.string().default('Noir Studio Content Engine'),
+  badge: z.string().default('READY'),
+  mascotPose: z.enum(MASCOT_POSES).optional(),
+});
+
+export const interactiveSpecSchema = z.object({
+  filename: z.string().default('episodes/launch/episode.ts'),
+  codeLines: z
+    .array(z.string())
+    .default([
+      "id: 'engine-intro',",
+      "format: 'reel',",
+      'fps: 30,',
+      "theme: 'noir',",
+      "voice: { provider: 'aistudio' },",
+      'scenes: [open, spec, compare, merge, ship],',
+    ]),
+  editLineIndex: z.number().int().min(0).default(3),
+  editBefore: z.string().default("theme: 'noir'"),
+  editAfter: z.string().default("theme: 'paper'"),
+  previewTitle: z.string().default('It already *works*.'),
+  previewSubtitle: z.string().default('Live preview · 1080×1920 @ 30fps'),
+  actionLabel: z.string().default('Render'),
+  mascotPose: z.enum(MASCOT_POSES).optional(),
+});
+
+export const scrubCompareSchema = z.object({
+  heading: z.string().default('One change. Two worlds.'),
+  beforeLabel: z.string().default('MANUAL EDIT'),
+  beforeTitle: z.string().default('Re-cut every platform'),
+  beforeStats: z
+    .array(z.string())
+    .default(['4 separate timelines', '14 audio & sub tracks', 'Re-export × 4']),
+  afterLabel: z.string().default('ONE SPEC'),
+  afterTitle: z.string().default('Edit once. Sync all.'),
+  afterStats: z
+    .array(z.string())
+    .default(['1 TypeScript file', 'Auto captions + VO', '4 formats in 1 command']),
+  formats: z.array(z.string()).default(['9:16', '16:9', '1:1', '4:5']),
+});
+
+export const pipelineConvergeSchema = z.object({
+  heading: z.string().default('The film is data.'),
+  hubLabel: z.string().default('NOIR ENGINE'),
+  sources: z
+    .array(
+      z.object({
+        label: z.string(),
+        tag: z.string(),
+        waveform: z.boolean().default(false),
+      }),
+    )
+    .min(2)
+    .max(4)
+    .default([
+      { label: 'SPEC .ts', tag: 'TYPED SCENES', waveform: false },
+      { label: 'VOICE AI', tag: 'GEMINI TTS', waveform: true },
+      { label: '29 SHOTS', tag: 'MOTION CODE', waveform: false },
+      { label: 'SFX + MIX', tag: 'CUES + BED', waveform: false },
+    ]),
+  outputs: z.array(z.string()).default(['CAPTIONS', 'LOUDNESS -14', 'MP4 READY']),
+});
+
+export const themeSweepSchema = z.object({
+  repoLabel: z.string().default('main · episodes/launch/episode.ts'),
+  headline: z.string().default('Everything lives in the repo.'),
+  subline: z.string().default('Fix the spec, re-render, and ship.'),
+  checks: z.array(z.string()).default(['Schema valid', 'VO aligned', 'Loudness mastered']),
+  fromTheme: z.enum(['paper', 'noir']).default('paper'),
+  toTheme: z.enum(['paper', 'noir']).default('noir'),
+  command: z.string().default('npm run render -- engine-intro'),
+  mascotPose: z.enum(MASCOT_POSES).optional(),
+});
+
+export const launchFinaleSchema = z.object({
+  line: z.string().default('Start with one episode.'),
+  cta: z.string().default('Follow the build'),
+  handle: z.string().default('@noirstudio'),
+  cards: z
+    .array(z.object({ tag: z.string(), title: z.string() }))
+    .default([
+      { tag: 'SPEC', title: 'episode.ts' },
+      { tag: 'VOICE', title: 'AI Studio TTS' },
+      { tag: 'CAPTIONS', title: 'Auto-synced' },
+      { tag: 'COMPARE', title: '5:1 scrub' },
+      { tag: 'PIPELINE', title: 'Bezier merge' },
+      { tag: 'THEMES', title: 'Paper ↔ Noir' },
+    ]),
+  mascotPose: z.enum(MASCOT_POSES).optional(),
+});

@@ -105,6 +105,12 @@ const SAMPLE_PROPS: Record<string, Record<string, unknown>> = {
   mascot: { pose: 'wave', caption: 'Hi. We make films from code.' },
   'subscribe-cta': { headline: 'Follow the build.', sub: 'New episodes weekly.', cta: 'Follow' },
   'end-card': { line: 'Built with the Noir engine.', cta: 'Follow', handle: '@noirstudio' },
+  'spotlight-card': { eyebrow: 'EPISODE 01', title: 'One File. Every Frame.', subtitle: 'Noir Studio Content Engine', mascotPose: 'wave' },
+  'interactive-spec': {},
+  'scrub-compare': {},
+  'pipeline-converge': {},
+  'theme-sweep': { mascotPose: 'thumbs-up' },
+  'launch-finale': { mascotPose: 'victory' },
 };
 
 const ShotSlide: React.FC<{ shotId: string; format: 'reel' | 'wide' }> = ({ shotId, format }) => {

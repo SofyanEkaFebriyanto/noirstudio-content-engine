@@ -234,6 +234,66 @@ export const SHOT_CATALOG: ShotMeta[] = [
     hints:
       'One diagram per chapter, one claim per diagram. sketch draws the illustration in code (cross-section, bone-hut, layers, fire); src overrides it with a media still. Callouts max 6.',
   },
+  {
+    id: 'spotlight-card',
+    label: 'Spotlight card',
+    category: 'brand',
+    description:
+      'Theatrical spotlight beam over a 2.5D tilted hero card with perimeter border scan and optional mascot.',
+    defaultDurationInFrames: 66,
+    schema: S.spotlightCardSchema,
+    hints: 'Cold open on one hero card. Add mascotPose (e.g. "wave") to bring Noir onto the stage.',
+  },
+  {
+    id: 'interactive-spec',
+    label: 'Interactive spec',
+    category: 'layout',
+    description:
+      'Live code-editor spec card with animated pointer editing a prop, pressing Render, and morphing a live video preview card.',
+    defaultDurationInFrames: 185,
+    schema: S.interactiveSpecSchema,
+    hints: 'Keep codeLines short (6 lines). editBefore/editAfter should appear in codeLines[editLineIndex].',
+  },
+  {
+    id: 'scrub-compare',
+    label: 'Scrub compare',
+    category: 'layout',
+    description:
+      'Before/after interactive wipe comparing a chaotic multi-track timeline against a clean single-spec output with a 5:1 whip-and-sweep scrub.',
+    defaultDurationInFrames: 210,
+    schema: S.scrubCompareSchema,
+    hints: 'Use to contrast manual editing vs code-driven automation. Holds at ~46% so both sides remain readable.',
+  },
+  {
+    id: 'pipeline-converge',
+    label: 'Pipeline converge',
+    category: 'layout',
+    description:
+      'Four input source nodes (including a live rolling voice waveform) flowing along cubic Bezier paths into the central Noir Engine hub.',
+    defaultDurationInFrames: 240,
+    schema: S.pipelineConvergeSchema,
+    hints: 'Set waveform: true on one source (e.g. VOICE AI) to drive a live audio bar visualizer.',
+  },
+  {
+    id: 'theme-sweep',
+    label: 'Theme sweep',
+    category: 'layout',
+    description:
+      'Interactive theme toggle click that sweeps a 15-degree diagonal boundary across the full frame, flipping Paper light to Noir dark in place.',
+    defaultDurationInFrames: 210,
+    schema: S.themeSweepSchema,
+    hints: 'Use once per film as a high-contrast visual reset between chapters.',
+  },
+  {
+    id: 'launch-finale',
+    label: 'Launch finale',
+    category: 'brand',
+    description:
+      'Crane-camera outro where feature summary cards fly in from four directions around the mascot, wordmark lockup, and CTA.',
+    defaultDurationInFrames: 150,
+    schema: S.launchFinaleSchema,
+    hints: 'Closing keynote card. Supply 4-6 short feature cards and mascotPose: "victory".',
+  },
 ];
 
 const byId = new Map(SHOT_CATALOG.map((shot) => [shot.id, shot]));

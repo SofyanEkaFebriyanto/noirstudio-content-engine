@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report a rendering issue, CLI error, or layout bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please include the `npm run check` and `npm run doctor` output so we can reproduce it quickly.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command / Episode
+      placeholder: "npm run render -- engine-intro --version v1"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output / logs
+      render: bash
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight checks
+      options:
+        - label: I ran `npm run doctor` and `npm run check`
+        - label: I confirmed no secrets are included in the logs
