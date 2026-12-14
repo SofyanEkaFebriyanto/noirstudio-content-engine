@@ -196,3 +196,6 @@ Released under the [MIT License](LICENSE).
 - [Google AI Studio (Gemini TTS)](https://aistudio.google.com) & [ElevenLabs](https://elevenlabs.io) — speech synthesis, SFX, and music.
 - [Zernio](https://zernio.com) — single-request multi-platform social publishing.
 - Fonts: Instrument Serif, Space Grotesk, JetBrains Mono, Caveat (SIL OFL, vendored in `public/fonts/`).
+## Security
+
+Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
