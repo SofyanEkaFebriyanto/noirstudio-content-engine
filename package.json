@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@remotion/bundler": "4.0.538",
-    "@remotion/cli": "4.0.538",
+    "@remotion/cli": "4.0.549",
     "@remotion/fonts": "4.0.538",
     "@remotion/renderer": "4.0.538",
     "@remotion/transitions": "4.0.538",
